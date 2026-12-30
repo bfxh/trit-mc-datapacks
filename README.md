@@ -1,20 +1,16 @@
-# trit-mc-datapacks
+# trit-mc-datapacks · Minecraft 传感器和队伍指令数据包
 
-trit-mc 的 **Minecraft 侧**：数据包、起源包、构建与诊断脚本。
+这是 [trit-mc 外部控制程序](https://github.com/bfxh/trit-mc) 的游戏端。数据包负责把角色状态送出游戏，或让队伍响应指令。判断下一步怎么做的是另一个仓库中的 Rust 程序。
 
-Rust 状态机在另一个仓库 → **[bfxh/trit-mc](https://github.com/bfxh/trit-mc)**
+## 先选需要的包
 
-```
-Minecraft 侧（本仓库）              Rust 侧（trit-mc）
-datapacks/  ← 数据包源码      ←→   src/perceive/  ← 传感器解析器
-scripts/    ← 打包/诊断                ↑
-                                    协议字段名单（唯一事实来源）
-```
+- 要让外部程序读到血量、食物或障碍信息，用 `trit_bridge`。它通过 `tellraw` 发送消息，Rust 从 `logs/latest.log` 读取。
+- 要指挥傀儡和狼，看 `squad`。指令和传感器是两条不同的通道。
+- 要找召唤师或 NPC 起源包，看 `archive/origins/`。它们不随控制程序一起打包。
 
-两个仓库通过**一条契约**咬合：传感器协议。
-数据包往聊天栏打 `<TRIT hp=... food=...>`，Rust 侧从 `logs/latest.log` 读回来。
+使用 [Fabric 客户端模组](https://github.com/bfxh/trit-fabric) 时，模组直接读取世界状态，不需要这条日志通道。
 
----
+[打包与安装](#快速开始) · [协议字段](#关键概念) · [诊断工具](#脚本)
 
 ## 这里有什么
 
@@ -34,7 +30,7 @@ scripts/    ← 打包/诊断                ↑
 python scripts/build_datapacks.py
 
 # 2. 装进 Minecraft 实例（每个存档都要装）
-python scripts/build_datapacks.py --install "E:/MC/MC/profiles/烦人的村民"
+python scripts/build_datapacks.py --install "<你的 Minecraft 实例目录>"
 
 # 3. 一条命令自检（7 项）
 python scripts/check_env.py
